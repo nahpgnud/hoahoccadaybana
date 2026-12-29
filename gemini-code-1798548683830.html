@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HoneyChem - Cân bằng Hóa học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FFF8EC;
+      --bg-soft: #FFEED1;
+      --card: #FFFFFF;
+      --amber: #FFB703;
+      --orange: #FB8500;
+      --orange-dark: #D96B00;
+      --brown: #5C3D2E;
+      --brown-light: #8C6A58;
+      --green: #2ECC71;
+      --green-dark: #219653;
+      --green-soft: #E9FBF0;
+      --red: #FF6B6B;
+      --red-soft: #FFF0F0;
+      --shadow: 0 8px 24px rgba(251, 133, 0, 0.14);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top, #FFF3D6 0%, #FFE4B5 100%);
+      color: var(--brown);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    /* Thanh chuyển đổi chế độ xem ĐT / PC */
+    .mode-switcher {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 6px;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 5px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(92, 61, 46, 0.08);
+      z-index: 10;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--brown-light);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--orange);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(251, 133, 0, 0.35);
+    }
+
+    /* Khung app */
+    .app-shell {
+      width: 100%;
+      max-width: 920px;
+      padding: 10px 14px 32px;
+      transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .app-shell.mobile-view {
+      max-width: 410px;
+      background: var(--bg-cream);
+      border: 8px solid #5C3D2E;
+      border-radius: 40px;
+      padding: 16px 14px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 20px 50px rgba(92, 61, 46, 0.25);
+      min-height: 760px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--amber), var(--orange));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 5px 0 var(--orange-dark);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--brown);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brown-light);
+    }
+
+    .stats {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      background: var(--card);
+      border: 2px solid #FFE0A3;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 0 #F2D399;
+    }
+
+    /* Card chính */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 3px solid #FFE4AD;
+      margin-bottom: 14px;
+    }
+
+    .level-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .level-tag {
+      background: var(--bg-soft);
+      color: var(--orange-dark);
+      font-weight: 900;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .diff-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FFF3CC;
+      color: #B26A00;
+    }
+
+    /* Khu vực phương trình phía trên (chỉ hiển thị gọn đẹp) */
+    .equation-box {
+      background: #FFFBF2;
+      border: 2px dashed #FFC966;
+      border-radius: 20px;
+      padding: 16px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 76px;
+    }
+
+    .eq-term {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--brown);
+    }
+
+    .eq-coeff {
+      display: inline-grid;
+      place-items: center;
+      min-width: 30px;
+      height: 34px;
+      padding: 0 6px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #FFE082, #FFB703);
+      color: #5C3D2E;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: 0 3px 0 #E09100;
+      transition: transform 0.15s ease;
+    }
+
+    .eq-coeff.is-one {
+      background: #FFF1D6;
+      color: #B88B58;
+      box-shadow: 0 2px 0 #E8CE9E;
+    }
+
+    .eq-op {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--orange);
+      margin: 0 2px;
+    }
+
+    .eq-arrow {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--orange-dark);
+      margin: 0 6px;
+    }
+
+    /* Khu vực phân tích nguyên tử kèm nút +/- */
+    .section-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--brown-light);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .app-shell.mobile-view .analysis-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .analysis-arrow-mid {
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--orange);
+    }
+
+    .app-shell.mobile-view .analysis-arrow-mid {
+      transform: rotate(90deg);
+      margin: -4px 0;
+    }
+
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .side-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--orange-dark);
+      text-align: center;
+      background: var(--bg-soft);
+      border-radius: 10px;
+      padding: 4px 8px;
+    }
+
+    .mol-card {
+      background: #FFFBF2;
+      border: 2px solid #FFE2A8;
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mol-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(180deg, #FFC94A, #FB8500);
+      color: #fff;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--orange-dark);
+      display: grid;
+      place-items: center;
+      transition: transform 0.08s ease;
+    }
+
+    .step-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--orange-dark);
+    }
+
+    .coeff-badge {
+      min-width: 32px;
+      height: 34px;
+      padding: 0 6px;
+      border-radius: 10px;
+      background: #fff;
+      border: 2px solid #FFCA62;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--brown);
+    }
+
+    .mol-breakdown {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .paren {
+      font-size: 32px;
+      font-weight: 700;
+      color: #E0A443;
+      line-height: 1;
+    }
+
+    .atom-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--brown);
+    }
+
+    .atom-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .atom-line .el-name {
+      color: var(--orange-dark);
+      min-width: 24px;
+    }
+
+    .atom-line .atom-total {
+      background: #FFE8B6;
+      padding: 1px 6px;
+      border-radius: 7px;
+      color: #5C3D2E;
+      font-weight: 900;
+    }
+
+    /* Thanh tổng hợp vế trái vs vế phải */
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sum-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 24px 1fr 28px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: var(--red-soft);
+      border: 2px solid #FFD0D0;
+      font-weight: 800;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .sum-row.balanced {
+      background: var(--green-soft);
+      border-color: #A8EFC4;
+    }
+
+    .sum-el {
+      font-weight: 900;
+      color: var(--brown);
+    }
+
+    .sum-val {
+      text-align: center;
+      background: #fff;
+      border-radius: 9px;
+      padding: 4px 6px;
+      font-weight: 900;
+    }
+
+    .sum-sign {
+      text-align: center;
+      font-weight: 900;
+      color: var(--brown-light);
+    }
+
+    .sum-status {
+      text-align: center;
+      font-size: 16px;
+    }
+
+    /* Nhóm nút hành động */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 2fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 18px;
+      padding: 13px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.2s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn-secondary {
+      background: #FFE8BC;
+      color: var(--brown);
+      box-shadow: 0 4px 0 #E0BA74;
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      box-shadow: 0 1px 0 #E0BA74;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--amber), var(--orange));
+      color: #fff;
+      box-shadow: 0 5px 0 var(--orange-dark);
+      font-size: 16px;
+    }
+
+    .btn-primary:active:not(:disabled) {
+      box-shadow: 0 2px 0 var(--orange-dark);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #43E084, #27AE60);
+      color: #fff;
+      box-shadow: 0 5px 0 var(--green-dark);
+    }
+
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 2px 0 var(--green-dark);
+    }
+
+    .btn:disabled {
+      background: #D9CFC2 !important;
+      color: #8E7F70 !important;
+      box-shadow: 0 4px 0 #B5A89A !important;
+      cursor: not-allowed;
+      opacity: 0.9;
+    }
+
+    /* Overlay Modal làm tối màn hình */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 25, 10, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #FFFDF8;
+      border-radius: 28px;
+      border: 4px solid #FFD073;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      animation: popIn 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+
+    .modal-box.success {
+      border-color: #6EE79E;
+    }
+
+    .modal-box.warn {
+      border-color: #FFB703;
+    }
+
+    .modal-box.error {
+      border-color: #FF8787;
+    }
+
+    .modal-emoji {
+      font-size: 48px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 8px;
+      color: var(--brown);
+    }
+
+    .modal-msg {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--brown-light);
+      line-height: 1.5;
+      margin: 0 0 16px;
+    }
+
+    /* Bảng phương trình đã cân bằng trong Modal chờ 10s */
+    .result-eq-panel {
+      background: var(--green-soft);
+      border: 2.5px solid #9BEAB8;
+      border-radius: 20px;
+      padding: 16px 12px;
+      margin-bottom: 14px;
+    }
+
+    .result-eq-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .result-eq-text {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--brown);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .result-eq-text .res-coeff {
+      color: var(--orange-dark);
+      background: #FFF2CC;
+      padding: 1px 7px;
+      border-radius: 8px;
+      margin-right: 3px;
+      border: 1.5px solid #FFD166;
+    }
+
+    /* Thanh đếm ngược giảm dần */
+    .cooldown-wrap {
+      margin-bottom: 16px;
+    }
+
+    .cooldown-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--brown-light);
+      margin-bottom: 6px;
+    }
+
+    .cooldown-track {
+      width: 100%;
+      height: 14px;
+      background: #F1E5D1;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #E2CEAF;
+    }
+
+    .cooldown-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #FFB703, #FB8500);
+      border-radius: 999px;
+      transition: width 0.1s linear;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    .diff-list {
+      text-align: left;
+      background: #FFF4F4;
+      border: 2px solid #FFD4D4;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #C93C3C;
+    }
+
+    .diff-list div {
+      margin: 4px 0;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Thanh chuyển chế độ xem ĐT / PC -->
+  <div class="mode-switcher">
+    <button class="mode-btn active" id="btnViewPC" onclick="setView('pc')">🖥️ Giao diện PC</button>
+    <button class="mode-btn" id="btnViewMobile" onclick="setView('mobile')">📱 Giao diện ĐT Android</button>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">⚗️</div>
+        <div>
+          <div class="brand-title">HoneyChem</div>
+          <div class="brand-sub">Cân bằng hóa học cực dễ thương</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="pill">⭐ <span id="scoreVal">0</span></div>
+        <div class="pill">🔥 <span id="streakVal">0</span></div>
+      </div>
+    </div>
+
+    <!-- Card 1: Phương trình chính -->
+    <div class="card">
+      <div class="level-bar">
+        <div class="level-tag" id="levelLabel">Màn 1 / 12</div>
+        <div class="diff-tag" id="diffLabel">Dễ</div>
+      </div>
+      <div class="equation-box" id="equationBox"></div>
+    </div>
+
+    <!-- Card 2: Phân tích nguyên tử kiêm điều chỉnh hệ số -->
+    <div class="card">
+      <div class="section-title">
+        <span>Phân tích &amp; Chỉnh hệ số</span>
+        <span style="font-size:11px; text-transform:none;">Bấm − / + trực tiếp</span>
+      </div>
+      <div class="analysis-grid" id="analysisGrid"></div>
+    </div>
+
+    <!-- Card 3: Tổng hợp vế trái vs vế phải -->
+    <div class="card">
+      <div class="section-title">
+        <span>So sánh tổng số nguyên tử</span>
+        <span id="balanceBadge" style="font-size:12px; color:#E05252;">Chưa cân bằng</span>
+      </div>
+      <div class="summary-list" id="summaryList"></div>
+    </div>
+
+    <!-- Nút điều khiển -->
+    <div class="actions">
+      <button class="btn btn-secondary" onclick="showHint()">💡 Gợi ý</button>
+      <button class="btn btn-secondary" onclick="resetLevel()">↺ Đặt lại</button>
+      <button class="btn btn-primary" onclick="checkAnswer()">✅ Kiểm tra</button>
+    </div>
+  </div>
+
+  <!-- Modal làm tối màn hình -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box" id="modalBox">
+      <div class="modal-emoji" id="modalEmoji">🎉</div>
+      <h2 class="modal-title" id="modalTitle">Tiêu đề</h2>
+      <p class="modal-msg" id="modalMsg"></p>
+      <div id="modalExtra"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      {
+        diff: "Rất dễ",
+        hint: "Vế trái có 2 O, vế phải chỉ có 1 O. Tăng hệ số của H₂O lên 2 trước nhé!",
+        reactants: [
+          { formula: "H₂", atoms: { H: 2 } },
+          { formula: "O₂", atoms: { O: 2 } }
+        ],
+        products: [
+          { formula: "H₂O", atoms: { H: 2, O: 1 } }
+        ]
+      },
+      {
+        diff: "Rất dễ",
+        hint: "Cân bằng Cl trước: vế trái có 2 Cl nên thêm 2 vào HCl.",
+        reactants: [
+          { formula: "H₂", atoms: { H: 2 } },
+          { formula: "Cl₂", atoms: { Cl: 2 } }
+        ],
+        products: [
+          { formula: "HCl", atoms: { H: 1, Cl: 1 } }
+        ]
+      },
+      {
+        diff: "Dễ",
+        hint: "Vế phải có 2 nguyên tử Na trong Na₂O và 1 nguyên tử O.",
+        reactants: [
+          { formula: "Na", atoms: { Na: 1 } },
+          { formula: "O₂", atoms: { O: 2 } }
+        ],
+        products: [
+          { formula: "Na₂O", atoms: { Na: 2, O: 1 } }
+        ]
+      },
+      {
+        diff: "Dễ",
+        hint: "Nhìn số nguyên tử O: 2 bên trái, 1 bên phải -> nhân đôi MgO rồi cân bằng Mg.",
+        reactants: [
+          { formula: "Mg", atoms: { Mg: 1 } },
+          { formula: "O₂", atoms: { O: 2 } }
+        ],
+        products: [
+          { formula: "MgO", atoms: { Mg: 1, O: 1 } }
+        ]
+      },
+      {
+        diff: "Dễ",
+        hint: "Cân bằng H trước (3 vs 2 -> bội chung nhỏ nhất là 6).",
+        reactants: [
+          { formula: "N₂", atoms: { N: 2 } },
+          { formula: "H₂", atoms: { H: 2 } }
+        ],
+        products: [
+          { formula: "NH₃", atoms: { N: 1, H: 3 } }
+        ]
+      },
+      {
+        diff: "Trung bình",
+        hint: "Bắt đầu với nguyên tử O: 2 và 3 có bội chung nhỏ nhất là 6.",
+        reactants: [
+          { formula: "Fe", atoms: { Fe: 1 } },
+          { formula: "O₂", atoms: { O: 2 } }
+        ],
+        products: [
+          { formula: "Fe₂O₃", atoms: { Fe: 2, O: 3 } }
+        ]
+      },
+      {
+        diff: "Trung bình",
+        hint: "Cân bằng H₂O để có đủ H, rồi đếm tổng số O ở vế phải.",
+        reactants: [
+          { formula: "CH₄", atoms: { C: 1, H: 4 } },
+          { formula: "O₂", atoms: { O: 2 } }
+        ],
+        products: [
+          { formula: "CO₂", atoms: { C: 1, O: 2 } },
+          { formula: "H₂O", atoms: { H: 2, O: 1 } }
+        ]
+      },
+      {
+        diff: "Trung bình",
+        hint: "Cân bằng O trước: O₂ có 2, P₂O₅ có 5 -> thử 5 O₂ và 2 P₂O₅.",
+        reactants: [
+          { formula: "P", atoms: { P: 1 } },
+          { formula: "O₂", atoms: { O: 2 } }
+        ],
+        products: [
+          { formula: "P₂O₅", atoms: { P: 2, O: 5 } }
+        ]
+      },
+      {
+        diff: "Trung bình",
+        hint: "Cân bằng nhóm Cl trong AlCl₃ (3) và HCl (1) -> bội chung 6.",
+        reactants: [
+          { formula: "Al", atoms: { Al: 1 } },
+          { formula: "HCl", atoms: { H: 1, Cl: 1 } }
+        ],
+        products: [
+          { formula: "AlCl₃", atoms: { Al: 1, Cl: 3 } },
+          { formula: "H₂", atoms: { H: 2 } }
+        ]
+      },
+      {
+        diff: "Khá",
+        hint: "Cân bằng O trước: 3 ở KClO₃ và 2 ở O₂ -> bội chung nhỏ nhất là 6.",
+        reactants: [
+          { formula: "KClO₃", atoms: { K: 1, Cl: 1, O: 3 } }
+        ],
+        products: [
+          { formula: "KCl", atoms: { K: 1, Cl: 1 } },
+          { formula: "O₂", atoms: { O: 2 } }
+        ]
+      },
+      {
+        diff: "Khá",
+        hint: "Cân bằng Fe trước, sau đó cân bằng O trong Fe₃O₄ (4 O).",
+        reactants: [
+          { formula: "Fe", atoms: { Fe: 1 } },
+          { formula: "H₂O", atoms: { H: 2, O: 1 } }
+        ],
+        products: [
+          { formula: "Fe₃O₄", atoms: { Fe: 3, O: 4 } },
+          { formula: "H₂", atoms: { H: 2 } }
+        ]
+      },
+      {
+        diff: "Khá",
+        hint: "Cân bằng C (2), rồi H (6 -> 3 H₂O). Sau đó thử nhân đôi cả phương trình nếu O bị lẻ!",
+        reactants: [
+          { formula: "C₂H₆", atoms: { C: 2, H: 6 } },
+          { formula: "O₂", atoms: { O: 2 } }
+        ],
+        products: [
+          { formula: "CO₂", atoms: { C: 1, O: 2 } },
+          { formula: "H₂O", atoms: { H: 2, O: 1 } }
+        ]
+      }
+    ];
+
+    let currentLevel = 0;
+    let coeffs = [];
+    let score = 0;
+    let streak = 0;
+    let cooldownTimer = null;
+
+    function setView(mode) {
+      const shell = document.getElementById('appShell');
+      document.getElementById('btnViewPC').classList.toggle('active', mode === 'pc');
+      document.getElementById('btnViewMobile').classList.toggle('active', mode === 'mobile');
+      shell.classList.toggle('mobile-view', mode === 'mobile');
+    }
+
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function arrayGcd(arr) {
+      return arr.reduce((acc, val) => gcd(acc, val));
+    }
+
+    function loadLevel(idx) {
+      currentLevel = idx % LEVELS.length;
+      const lvl = LEVELS[currentLevel];
+      const totalTerms = lvl.reactants.length + lvl.products.length;
+      coeffs = Array(totalTerms).fill(1);
+      document.getElementById('levelLabel').textContent = `Màn ${currentLevel + 1} / ${LEVELS.length}`;
+      document.getElementById('diffLabel').textContent = lvl.diff;
+      renderAll();
+    }
+
+    function changeCoeff(idx, delta) {
+      const next = coeffs[idx] + delta;
+      if (next >= 1 && next <= 15) {
+        coeffs[idx] = next;
+        renderAll();
+      }
+    }
+
+    function resetLevel() {
+      coeffs = coeffs.map(() => 1);
+      renderAll();
+    }
+
+    function getTotals() {
+      const lvl = LEVELS[currentLevel];
+      const left = {};
+      const right = {};
+      const elementsSet = new Set();
+
+      lvl.reactants.forEach((mol, i) => {
+        Object.entries(mol.atoms).forEach(([el, count]) => {
+          elementsSet.add(el);
+          left[el] = (left[el] || 0) + count * coeffs[i];
+        });
+      });
+
+      const offset = lvl.reactants.length;
+      lvl.products.forEach((mol, i) => {
+        Object.entries(mol.atoms).forEach(([el, count]) => {
+          elementsSet.add(el);
+          right[el] = (right[el] || 0) + count * coeffs[offset + i];
+        });
+      });
+
+      return { left, right, elements: Array.from(elementsSet) };
+    }
+
+    function renderAll() {
+      const lvl = LEVELS[currentLevel];
+      const offset = lvl.reactants.length;
+
+      // 1. Render phương trình phía trên
+      const eqBox = document.getElementById('equationBox');
+      let eqHtml = '';
+      lvl.reactants.forEach((mol, i) => {
+        if (i > 0) eqHtml += `<span class="eq-op">+</span>`;
+        eqHtml += `<span class="eq-term"><span class="eq-coeff ${coeffs[i] === 1 ? 'is-one' : ''}">${coeffs[i]}</span>${mol.formula}</span>`;
+      });
+      eqHtml += `<span class="eq-arrow">→</span>`;
+      lvl.products.forEach((mol, i) => {
+        if (i > 0) eqHtml += `<span class="eq-op">+</span>`;
+        const c = coeffs[offset + i];
+        eqHtml += `<span class="eq-term"><span class="eq-coeff ${c === 1 ? 'is-one' : ''}">${c}</span>${mol.formula}</span>`;
+      });
+      eqBox.innerHTML = eqHtml;
+
+      // 2. Render mục Phân tích nguyên tử kèm nút +/-
+      const renderMolCard = (mol, globalIdx) => {
+        const c = coeffs[globalIdx];
+        const lines = Object.entries(mol.atoms)
+          .map(([el, count]) => `<div class="atom-line"><span class="el-name">${el}:</span><span>${count}×${c} =</span><span class="atom-total">${count * c}</span></div>`)
+          .join('');
+        return `
+          <div class="mol-card">
+            <div class="mol-controls">
+              <button class="step-btn" onclick="changeCoeff(${globalIdx}, -1)">−</button>
+              <div class="coeff-badge">${c}</div>
+              <button class="step-btn" onclick="changeCoeff(${globalIdx}, 1)">+</button>
+            </div>
+            <div class="mol-breakdown">
+              <span class="paren">(</span>
+              <div class="atom-lines">${lines}</div>
+              <span class="paren">)</span>
+            </div>
+          </div>
+        `;
+      };
+
+      const leftCards = lvl.reactants.map((mol, i) => renderMolCard(mol, i)).join('');
+      const rightCards = lvl.products.map((mol, i) => renderMolCard(mol, offset + i)).join('');
+
+      document.getElementById('analysisGrid').innerHTML = `
+        <div class="side-col">
+          <div class="side-label">Vế trái (Chất tham gia)</div>
+          ${leftCards}
+        </div>
+        <div class="analysis-arrow-mid">→</div>
+        <div class="side-col">
+          <div class="side-label">Vế phải (Sản phẩm)</div>
+          ${rightCards}
+        </div>
+      `;
+
+      // 3. Render bảng so sánh tổng hợp
+      const { left, right, elements } = getTotals();
+      let allBalanced = true;
+      const sumHtml = elements.map(el => {
+        const l = left[el] || 0;
+        const r = right[el] || 0;
+        const ok = l === r;
+        if (!ok) allBalanced = false;
+        return `
+          <div class="sum-row ${ok ? 'balanced' : ''}">
+            <div class="sum-el">${el}</div>
+            <div class="sum-val">${l}</div>
+            <div class="sum-sign">${ok ? '=' : '≠'}</div>
+            <div class="sum-val">${r}</div>
+            <div class="sum-status">${ok ? '✅' : '⚠️'}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('summaryList').innerHTML = sumHtml;
+
+      const badge = document.getElementById('balanceBadge');
+      if (allBalanced) {
+        badge.textContent = "Đã bằng 2 vế! Bấm Kiểm tra";
+        badge.style.color = "#219653";
+      } else {
+        badge.textContent = "Chưa cân bằng";
+        badge.style.color = "#E05252";
+      }
+    }
+
+    function clearCooldown() {
+      if (cooldownTimer) {
+        clearInterval(cooldownTimer);
+        cooldownTimer = null;
+      }
+    }
+
+    function closeModal() {
+      clearCooldown();
+      document.getElementById('modalBackdrop').classList.remove('show');
+    }
+
+    function openModal({ type, emoji, title, msg, extraHtml = '', buttonsHtml = '' }) {
+      const box = document.getElementById('modalBox');
+      box.className = `modal-box ${type}`;
+      document.getElementById('modalEmoji').textContent = emoji;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMsg').textContent = msg;
+      document.getElementById('modalExtra').innerHTML = extraHtml;
+      document.getElementById('modalActions').innerHTML = buttonsHtml;
+      document.getElementById('modalBackdrop').classList.add('show');
+    }
+
+    function buildBalancedEquationHtml() {
+      const lvl = LEVELS[currentLevel];
+      const offset = lvl.reactants.length;
+      const formatTerm = (mol, c) => {
+        const coeffTag = c > 1 ? `<span class="res-coeff">${c}</span>` : '';
+        return `${coeffTag}${mol.formula}`;
+      };
+      const leftStr = lvl.reactants.map((m, i) => formatTerm(m, coeffs[i])).join(' + ');
+      const rightStr = lvl.products.map((m, i) => formatTerm(m, coeffs[offset + i])).join(' + ');
+      return `${leftStr} → ${rightStr}`;
+    }
+
+    function showHint() {
+      openModal({
+        type: 'warn',
+        emoji: '💡',
+        title: 'Gợi ý nhỏ nè!',
+        msg: LEVELS[currentLevel].hint,
+        buttonsHtml: `<button class="btn btn-primary" onclick="closeModal()">Đã hiểu</button>`
+      });
+    }
+
+    function simplifyCoeffs() {
+      const g = arrayGcd(coeffs);
+      coeffs = coeffs.map(v => v / g);
+      renderAll();
+      closeModal();
+    }
+
+    function nextLevel() {
+      closeModal();
+      loadLevel(currentLevel + 1);
+    }
+
+    function checkAnswer() {
+      const { left, right, elements } = getTotals();
+      const diffs = [];
+      elements.forEach(el => {
+        const l = left[el] || 0;
+        const r = right[el] || 0;
+        if (l !== r) {
+          diffs.push(`• ${el}: vế trái có ${l}, vế phải có ${r}`);
+        }
+      });
+
+      // Trường hợp 1: Chưa cân bằng
+      if (diffs.length > 0) {
+        streak = 0;
+        document.getElementById('streakVal').textContent = streak;
+        openModal({
+          type: 'error',
+          emoji: '🧐',
+          title: 'Chưa cân bằng rồi!',
+          msg: 'Hãy kiểm tra lại các nguyên tố đang lệch bên dưới nhé:',
+          extraHtml: `<div class="diff-list">${diffs.map(d => `<div>${d}</div>`).join('')}</div>`,
+          buttonsHtml: `<button class="btn btn-primary" onclick="closeModal()">Thử chỉnh lại</button>`
+        });
+        return;
+      }
+
+      // Trường hợp 2: Đúng nhưng chưa rút gọn
+      const g = arrayGcd(coeffs);
+      if (g > 1) {
+        openModal({
+          type: 'warn',
+          emoji: '✂️',
+          title: `Rút gọn cho ${g} nhé!`,
+          msg: `Hai vế đã bằng nhau rồi, nhưng tất cả hệ số đều đang chia hết cho ${g}. Trong hóa học mình cần dùng hệ số tối giản nhất nha!`,
+          buttonsHtml: `
+            <button class="btn btn-secondary" onclick="closeModal()">Tự chia</button>
+            <button class="btn btn-primary" onclick="simplifyCoeffs()">Rút gọn cho ${g}</button>
+          `
+        });
+        return;
+      }
+
+      // Trường hợp 3: Đúng hoàn toàn -> Chờ 10 giây kèm bảng phương trình và thanh đếm ngược
+      score += 100 + streak * 20;
+      streak += 1;
+      document.getElementById('scoreVal').textContent = score;
+      document.getElementById('streakVal').textContent = streak;
+
+      const eqText = buildBalancedEquationHtml();
+      const totalSeconds = 10;
+
+      openModal({
+        type: 'success',
+        emoji: '🎉',
+        title: 'Chính xác tuyệt đối!',
+        msg: 'Hãy xem lại phương trình hoàn chỉnh trong 10 giây trước khi qua màn nhé:',
+        extraHtml: `
+          <div class="result-eq-panel">
+            <div class="result-eq-label">Phương trình đã cân bằng</div>
+            <div class="result-eq-text">${eqText}</div>
+          </div>
+          <div class="cooldown-wrap">
+            <div class="cooldown-meta">
+              <span>Đang chờ xem lại...</span>
+              <span id="cooldownSecText">10s</span>
+            </div>
+            <div class="cooldown-track">
+              <div class="cooldown-bar" id="cooldownBar" style="width: 100%;"></div>
+            </div>
+          </div>
+        `,
+        buttonsHtml: `<button class="btn btn-green" id="nextLevelBtn" disabled onclick="nextLevel()">Chờ 10s...</button>`
+      });
+
+      clearCooldown();
+      const startTime = Date.now();
+      const durationMs = totalSeconds * 1000;
+
+      cooldownTimer = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        const remainingMs = Math.max(0, durationMs - elapsed);
+        const pct = (remainingMs / durationMs) * 100;
+        const secLeft = Math.ceil(remainingMs / 1000);
+
+        const bar = document.getElementById('cooldownBar');
+        const secText = document.getElementById('cooldownSecText');
+        const btn = document.getElementById('nextLevelBtn');
+
+        if (bar) bar.style.width = `${pct}%`;
+        if (secText) secText.textContent = `${secLeft}s`;
+        if (btn) {
+          if (remainingMs > 0) {
+            btn.textContent = `Chờ ${secLeft}s...`;
+          } else {
+            btn.disabled = false;
+            btn.textContent = currentLevel + 1 < LEVELS.length ? 'Qua màn tiếp theo →' : 'Chơi lại từ đầu ↺';
+            clearCooldown();
+          }
+        }
+      }, 100);
+    }
+
+    // Khởi chạy màn 1
+    loadLevel(0);
+  </script>
+</body>
+</html>
